@@ -7,7 +7,7 @@ APPLICATION_NAME = DMApp
 
 DMApp_FILES = DMApp/main.m DMApp/AppDelegate.m DMApp/DMC2.m
 DMApp_FRAMEWORKS = Foundation UIKit CoreLocation AVFoundation
-DMApp_CFLAGS = -fobjc-arc
+DMApp_CFLAGS = -fobjc-arc -Wno-error -Wno-deprecated-declarations -Wno-unused-variable
 DMApp_CODESIGN_FLAGS = -S
 DMApp_INFOPLIST = DMApp/Info.plist
 

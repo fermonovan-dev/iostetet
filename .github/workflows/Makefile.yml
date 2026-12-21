@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,26 +17,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             git make clang lldb perl curl wget zip unzip \
-            libssl-dev libplist-dev dpkg-dev
+            libssl-dev libplist-dev dpkg-dev ldid
 
-      - name: Build and install ldid
+      - name: Build ldid
         run: |
-          git clone --recursive https://github.com/ProcursusTeam/ldid.git /tmp/ldid
+          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           cd /tmp/ldid
-          make
-          sudo cp ldid /usr/local/bin/
+          g++ -c -std=c++11 -O2 -pipe -I. -DLDID_VERSION=\"v2.1.5-procursus8\" ldid.cpp -o ldid.cpp.o
+          g++ -o ldid ldid.cpp.o -lcrypto -lplist-2.0
+          echo "/tmp/ldid" >> "$GITHUB_PATH"
 
       - name: Install Theos
         run: |
           export THEOS=$HOME/theos
           git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          rm -rf "$THEOS/sdks"
           git clone --depth 1 https://github.com/theos/sdks.git "$THEOS/sdks"
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
           echo "$THEOS/bin" >> "$GITHUB_PATH"
 
       - name: Build
-        run: |
-          make package
+        run: make package
 
       - name: Package IPA
         run: |

@@ -7,7 +7,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,7 +16,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             git make clang lldb perl curl wget zip unzip \
-            libssl-dev libplist-dev dpkg-dev ldid
+            libssl-dev libplist-dev dpkg-dev
+
+      - name: Build and install ldid
+        run: |
+          git clone --recursive https://github.com/ProcursusTeam/ldid.git /tmp/ldid
+          cd /tmp/ldid
+          make
+          sudo cp ldid /usr/local/bin/
 
       - name: Install Theos
         run: |

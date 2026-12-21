@@ -1,0 +1,8 @@
+Package: com.dm.app
+Name: DMApp
+Version: 1.0
+Architecture: iphoneos-arm64
+Description: Dark Matter app (sandboxed IPA)
+Maintainer: operator
+Author: operator
+Section: Applications

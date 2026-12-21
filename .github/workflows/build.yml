@@ -1,0 +1,41 @@
+name: build-ipa
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang make perl curl git zip unzip ldid
+
+      - name: Install Theos and iOS SDKs
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Build package
+        run: make package
+
+      - name: Assemble IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$(find .theos -type d -name DMApp.app -print -quit)"
+          test -n "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/DMApp.app
+          zip -r DMApp.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: dm-app-ipa
+          path: DMApp.ipa
